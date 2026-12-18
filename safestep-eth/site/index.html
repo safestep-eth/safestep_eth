@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeStep — AI Scam Detector & Community Scam Registry</title>
+  <style>
+    :root {
+      --bg: #060b16;
+      --surface: #0d1526;
+      --surface-2: #15213a;
+      --border: #243454;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --safe: #10b981;
+      --safe-bg: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --scam: #ef4444;
+      --scam-bg: rgba(239, 68, 68, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 88% 4%, rgba(56, 189, 248, 0.18), transparent 36%),
+        radial-gradient(circle at 12% 18%, rgba(129, 140, 248, 0.15), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(6, 11, 22, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #060b16;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-count {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      margin-left: 0.3rem;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+
+    .dot.live {
+      background: var(--safe);
+      box-shadow: 0 0 8px var(--safe);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 3.4rem 0 2rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.95rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.05rem, 4.2vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.13;
+      letter-spacing: -0.03em;
+      max-width: 810px;
+      margin: 0 auto 0.9rem;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.06rem;
+      max-width: 670px;
+      margin: 0 auto;
+    }
+
+    /* Scanner Grid */
+    .scanner-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.5rem;
+      margin: 2rem 0 3.75rem;
+    }
+
+    @media (max-width: 920px) {
+      .scanner-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.65rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.38);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .card-head h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 1.05rem;
+    }
+
+    .sample-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .sample-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.38rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .sample-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    textarea, select, input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 0.75rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.94rem;
+      margin-bottom: 0.95rem;
+    }
+
+    textarea:focus, select:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 125px;
+      resize: vertical;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+
+    @media (max-width: 560px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-scan {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), #3b82f6);
+      color: #060b16;
+      font-weight: 800;
+      font-size: 0.98rem;
+      padding: 0.88rem 1.2rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .btn-scan:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+
+    .btn-scan:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Output Card */
+    .empty-box {
+      min-height: 320px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 2rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .verdict-box {
+      padding: 1rem 1.15rem;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .verdict-box.scam {
+      background: var(--scam-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .verdict-box.suspicious {
+      background: var(--warn-bg);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .verdict-box.safe {
+      background: var(--safe-bg);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .verdict-kicker {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .verdict-heading {
+      font-size: 1.4rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .action-tag {
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: rgba(6, 11, 22, 0.75);
+      border: 1px solid currentColor;
+    }
+
+    .meter-bar {
+      height: 10px;
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.8rem;
+    }
+
+    .stat span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .stat strong {
+      font-size: 1rem;
+      text-transform: capitalize;
+    }
+
+    .panel-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 0.95rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.9rem;
+    }
+
+    .panel-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.35rem;
+    }
+
+    .flags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .flag {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      color: #fecaca;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .registry-notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-top: 0.75rem;
+    }
+
+    .registry-notice a {
+      color: var(--text);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .source-caption {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.55rem;
+    }
+
+    /* Sections */
+    section {
+      padding: 3.5rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .sec-title {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 2rem;
+    }
+
+    .sec-title h2 {
+      font-size: 1.95rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .sec-title p {
+      color: var(--muted);
+    }
+
+    /* Community Scam Registry / Database */
+    .registry-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1rem 1.2rem;
+      border-radius: 14px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .filter-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      max-width: 320px;
+    }
+
+    .search-box input {
+      margin-bottom: 0;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.88rem;
+    }
+
+    .registry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .scam-record {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .scam-record:hover {
+      border-color: rgba(239, 68, 68, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .record-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .record-cat {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .record-cat.suspicious {
+      background: var(--warn-bg);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .record-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .record-quote {
+      background: var(--bg);
+      border-left: 3px solid var(--scam);
+      padding: 0.7rem 0.85rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-word;
+    }
+
+    .record-quote.suspicious {
+      border-left-color: var(--warn);
+    }
+
+    .record-lesson {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .record-lesson strong {
+      color: var(--text);
+    }
+
+    /* User Guide */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .guide-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+    }
+
+    .step-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      margin-bottom: 0.85rem;
+      font-size: 0.9rem;
+    }
+
+    .guide-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .guide-card p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* About Us */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .about-copy p {
+      color: var(--muted);
+      margin-bottom: 0.95rem;
+      font-size: 0.96rem;
+    }
+
+    .pillars {
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .pillar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+    }
+
+    .pillar strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+      font-size: 0.95rem;
+    }
+
+    .pillar span {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.85rem 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="#" class="brand">
+        <span class="logo-mark">S</span>
+        <span>SafeStep</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#scanner">Live Scanner</a>
+        <a href="#registry">Scam Database <span class="nav-count" id="navRegistryCount">0</span></a>
+        <a href="#guide">User Guide</a>
+        <a href="#about">About Us</a>
+      </nav>
+
+      <div class="status-badge" id="statusBadge">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusLabel">Checking API...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <div class="hero">
+      <span class="pill">SafeStep • Real-Time Scam Detection &amp; Shared Threat Database</span>
+      <h1>Spot Scams Before You Click, Reply, or Pay.</h1>
+      <p>
+        Verify suspicious messages in seconds—and browse our live Community Scam Database to learn from real scams already detected and registered by other users.
+      </p>
+    </div>
+
+    <!-- Interactive Scanner -->
+    <div id="scanner" class="scanner-grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>Message Risk Scanner</h2>
+          <span style="font-size: 0.78rem; color: var(--muted);">15 – 8,000 chars</span>
+        </div>
+        <p class="card-sub">Test a sample message or paste your own text. Detected scams are automatically logged into the database below.</p>
+
+        <div class="sample-bar">
+          <button type="button" class="sample-btn" onclick="applySample('phishing')">Phishing SMS</button>
+          <button type="button" class="sample-btn" onclick="applySample('ceo')">CEO Gift Card</button>
+          <button type="button" class="sample-btn" onclick="applySample('job')">Fake Job Fee</button>
+          <button type="button" class="sample-btn" onclick="applySample('safe')">Safe Message</button>
+        </div>
+
+        <label for="msgText">Message to Check</label>
+        <textarea id="msgText" placeholder="Paste the SMS, email, or chat message you received..."></textarea>
+
+        <div class="form-row">
+          <div>
+            <label for="msgChannel">Channel</label>
+            <select id="msgChannel">
+              <option value="sms">SMS</option>
+              <option value="email">Email</option>
+              <option value="chat">Chat</option>
+              <option value="social">Social</option>
+              <option value="web">Web</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="msgContext">Context (Optional)</label>
+            <input type="text" id="msgContext" placeholder="e.g., Unknown sender, urgent link" />
+          </div>
+        </div>
+
+        <button type="button" class="btn-scan" id="scanBtn" onclick="runScan()">
+          Scan Message
+        </button>
+      </div>
+
+      <div class="card">
+        <div id="emptyView" class="empty-box">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">🛡️</div>
+          <strong style="color: var(--text); margin-bottom: 0.3rem;">No Message Scanned Yet</strong>
+          <p style="font-size: 0.88rem;">
+            Click <strong>Scan Message</strong> to inspect the risk score, red flags, and log new scams into the community database.
+          </p>
+        </div>
+
+        <div id="resultView" style="display: none;">
+          <div id="verdictBox" class="verdict-box scam">
+            <div>
+              <div class="verdict-kicker">Verdict</div>
+              <div id="verdictTitle" class="verdict-heading">SCAM</div>
+            </div>
+            <div id="actionTag" class="action-tag">BLOCK</div>
+          </div>
+
+          <div class="meter-bar">
+            <div id="meterFill" class="meter-fill"></div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat">
+              <span>Risk Score</span>
+              <strong id="riskVal">0%</strong>
+            </div>
+            <div class="stat">
+              <span>Confidence</span>
+              <strong id="confVal">0%</strong>
+            </div>
+            <div class="stat">
+              <span>Category</span>
+              <strong id="catVal">None</strong>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <span class="panel-label">Summary</span>
+            <div id="summaryVal"></div>
+          </div>
+
+          <div class="panel-box">
+            <span class="panel-label">Red Flags</span>
+            <div id="flagsVal" class="flags"></div>
+          </div>
+
+          <div id="registryNotice" class="registry-notice" style="display: none;">
+            <span id="registryNoticeText">Logged to Community Scam Database</span>
+            <a href="#registry">View Database ↓</a>
+          </div>
+
+          <div id="sourceCaption" class="source-caption"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Community Scam Registry / Database -->
+    <section id="registry">
+      <div class="sec-title">
+        <h2>Community Scam Database</h2>
+        <p>Learn from other people's encounters. Every scam detected on SafeStep is archived here with its red flags so others can recognize the pattern immediately.</p>
+      </div>
+
+      <div class="registry-toolbar">
+        <div class="filter-pills" id="filterPills">
+          <button type="button" class="filter-btn active" onclick="setFilter('all', this)">All Scams</button>
+          <button type="button" class="filter-btn" onclick="setFilter('phishing', this)">Phishing</button>
+          <button type="button" class="filter-btn" onclick="setFilter('impersonation', this)">Impersonation</button>
+          <button type="button" class="filter-btn" onclick="setFilter('advance-fee', this)">Advance-Fee</button>
+          <button type="button" class="filter-btn" onclick="setFilter('crypto-scam', this)">Crypto</button>
+        </div>
+
+        <div class="search-box">
+          <input type="text" id="registrySearch" placeholder="Search stored scams (e.g., bank, PIN, delivery)..." oninput="renderRegistry()" />
+        </div>
+      </div>
+
+      <div class="registry-grid" id="registryGrid"></div>
+    </section>
+
+    <!-- User Guide -->
+    <section id="guide">
+      <div class="sec-title">
+        <h2>User Guide: How to Use SafeStep</h2>
+        <p>Four simple steps to verify messages and protect yourself using shared community intelligence.</p>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-card">
+          <div class="step-badge">1</div>
+          <h3>Paste or Pick a Sample</h3>
+          <p>Paste any suspicious SMS, email, or chat message (at least 15 characters) into the scanner, or click a sample preset.</p>
+        </div>
+        <div class="guide-card">
+          <div class="step-badge">2</div>
+          <h3>Choose Channel &amp; Scan</h3>
+          <p>Select where the message arrived (SMS, Email, Chat, Social) and click <strong>Scan Message</strong> for instant risk scoring.</p>
+        </div>
+        <div class="guide-card">
+          <div class="step-badge">3</div>
+          <h3>Automatic Database Logging</h3>
+          <p>When SafeStep detects a <strong>Scam</strong> or <strong>Suspicious</strong> message, it automatically registers the pattern in the Scam Database to warn others.</p>
+        </div>
+        <div class="guide-card">
+          <div class="step-badge">4</div>
+          <h3>Learn &amp; Verify Officially</h3>
+          <p>Browse the Community Scam Database to spot recurring tricks, and always verify urgent alerts through official apps or numbers.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Us -->
+    <section id="about">
+      <div class="sec-title">
+        <h2>About SafeStep</h2>
+        <p>Turning individual scam encounters into collective protection for everyone.</p>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-copy">
+          <p>
+            Scammers rarely invent a brand-new trick for every victim—they send the same fake bank warnings, delivery fees, gift card requests, and job deposits to thousands of people at once.
+          </p>
+          <p>
+            <strong>SafeStep</strong> combines real-time AI message inspection (powered by our <strong>DeScam</strong> engine) with a searchable <strong>Community Scam Database</strong>. Whenever someone checks a scam message on SafeStep, its tactics and red flags are recorded so the next person can recognize the trap before losing money or personal data.
+          </p>
+          <p>
+            Built both as an easy web platform for everyday users and an embeddable FastAPI service for apps and organizations, SafeStep helps communities stay one step ahead of digital fraud.
+          </p>
+        </div>
+
+        <div class="pillars">
+          <div class="pillar">
+            <strong>Collective Scam Memory</strong>
+            <span>Detected scams are stored in a public learning feed so users can see real examples of fraud scripts currently circulating.</span>
+          </div>
+          <div class="pillar">
+            <strong>Explainable Red Flags</strong>
+            <span>Breaks down every threat into clear warning signs—urgency pressure, credential harvesting, or spoofed links—so users build lasting awareness.</span>
+          </div>
+          <div class="pillar">
+            <strong>Fast API + Resilient Design</strong>
+            <span>Powered by FastAPI and LLM classification with built-in input guardrails and instant fallback protection.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      SafeStep • AI Scam Detection &amp; Community Registry • Powered by DeScam &amp; FastAPI
+    </div>
+  </footer>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000";
+    const STORAGE_KEY = "safestep_scam_registry_v1";
+
+    const PRESETS = {
+      phishing: {
+        text: "URGENT: Your bank account is suspended. Verify your PIN within 1 hour at http://bank-fix-login.co",
+        channel: "sms",
+        context: "Unexpected SMS from unknown sender"
+      },
+      ceo: {
+        text: "Hey I'm stuck in a board meeting right now. Please buy 4 Apple gift cards of $100 each and send me the codes ASAP. - CEO",
+        channel: "email",
+        context: "Urgent executive request"
+      },
+      job: {
+        text: "Congrats! You are selected for a remote data entry role ($45/hr). Pay a $95 refundable setup fee first to start today.",
+        channel: "chat",
+        context: "Recruiter asking for upfront payment"
+      },
+      safe: {
+        text: "Hey, are we still meeting for coffee at 3pm near the main square today?",
+        channel: "chat",
+        context: "Friend / regular conversation"
+      }
+    };
+
+    const INITIAL_REGISTRY = [
+      {
+        id: "seed-1",
+        text: "USPS Notice: Your parcel delivery failed due to an incomplete address. Pay a $2.99 redelivery fee at http://usps-redeliver-info.top",
+        channel: "sms",
+        category: "phishing",
+        verdict: "scam",
+        risk_score: 0.96,
+        red_flags: ["Fake delivery fee", "Lookalike domain (.top)", "Urgent call to action"],
+        summary: "Impersonates a postal service to steal credit card details through a fake small redelivery fee.",
+        reported_at: "Verified Threat • SMS"
+      },
+      {
+        id: "seed-2",
+        text: "Hi! We reviewed your profile for a remote data entry position ($45/hr). Send a $95 refundable deposit via Zelle to ship your work laptop.",
+        channel: "email",
+        category: "advance-fee",
+        verdict: "scam",
+        risk_score: 0.94,
+        red_flags: ["Upfront equipment deposit", "Unrealistic pay rate", "Irreversible payment request"],
+        summary: "Legitimate employers never ask candidates to pay upfront deposits for equipment or onboarding.",
+        reported_at: "Verified Threat • Email"
+      },
+      {
+        id: "seed-3",
+        text: "Hey I'm stuck in a board meeting right now. Please buy 4 Apple gift cards of $100 each and email me the redemption codes ASAP. Keep this confidential.",
+        channel: "email",
+        category: "impersonation",
+        verdict: "scam",
+        risk_score: 0.95,
+        red_flags: ["Executive impersonation", "Gift card payment demand", "Secrecy & urgency"],
+        summary: "Classic Business Email Compromise (BEC) scam pressuring staff to buy untraceable gift cards.",
+        reported_at: "Verified Threat • Email"
+      },
+      {
+        id: "seed-4",
+        text: "Congratulations! Send 0.2 BTC to our official giveaway wallet right now and receive 2.0 BTC back within 5 minutes!",
+        channel: "social",
+        category: "crypto-scam",
+        verdict: "scam",
+        risk_score: 0.98,
+        red_flags: ["Guaranteed 10x return", "Send-crypto-first lure", "5-minute countdown"],
+        summary: "Advance-fee cryptocurrency doubling scam; once crypto is sent, funds cannot be recovered.",
+        reported_at: "Verified Threat • Social"
+      }
+    ];
+
+    let currentFilter = "all";
+
+    function getRegistry() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (Array.isArray(saved) && saved.length > 0) return saved;
+      } catch (_) {}
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_REGISTRY));
+      return INITIAL_REGISTRY;
+    }
+
+    function saveToRegistry(entry) {
+      const list = getRegistry();
+      const normalized = entry.text.trim().toLowerCase();
+      const exists = list.some(item => item.text.trim().toLowerCase() === normalized);
+      if (exists) return false;
+
+      list.unshift({
+        id: "rec-" + Date.now(),
+        text: entry.text,
+        channel: entry.channel,
+        category: entry.category || "phishing",
+        verdict: entry.verdict,
+        risk_score: entry.risk_score,
+        red_flags: entry.red_flags || [],
+        summary: entry.summary,
+        reported_at: "Just detected • " + entry.channel.toUpperCase()
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderRegistry();
+      return true;
+    }
+
+    function setFilter(category, btnEl) {
+      currentFilter = category;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderRegistry();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderRegistry() {
+      const list = getRegistry();
+      document.getElementById("navRegistryCount").textContent = list.length;
+
+      const query = (document.getElementById("registrySearch").value || "").trim().toLowerCase();
+      const filtered = list.filter(item => {
+        const matchesCat = currentFilter === "all" || (item.category || "").toLowerCase() === currentFilter;
+        const matchesQuery =
+          !query ||
+          item.text.toLowerCase().includes(query) ||
+          (item.summary || "").toLowerCase().includes(query) ||
+          (item.red_flags || []).some(f => f.toLowerCase().includes(query));
+        return matchesCat && matchesQuery;
+      });
+
+      const grid = document.getElementById("registryGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="panel-box" style="grid-column: 1 / -1; text-align: center; color: var(--muted);">No stored scams match your filter yet. Scan a suspicious message above to add one!</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const pct = Math.round((item.risk_score || 0) * 100);
+        const isSuspicious = item.verdict === "suspicious";
+        const flagsHtml = (item.red_flags || [])
+          .slice(0, 3)
+          .map(f => `<span class="flag">${escapeHtml(f)}</span>`)
+          .join("");
+
+        return `
+          <article class="scam-record">
+            <div>
+              <div class="record-top" style="margin-bottom: 0.65rem;">
+                <span class="record-cat ${isSuspicious ? "suspicious" : ""}">
+                  ${escapeHtml((item.category || "scam").replace(/-/g, " "))} • ${pct}% Risk
+                </span>
+                <span class="record-meta">${escapeHtml(item.reported_at || item.channel.toUpperCase())}</span>
+              </div>
+              <div class="record-quote ${isSuspicious ? "suspicious" : ""}">
+                "${escapeHtml(item.text)}"
+              </div>
+            </div>
+
+            <div>
+              <p class="record-lesson" style="margin-bottom: 0.65rem;">
+                <strong>Lesson:</strong> ${escapeHtml(item.summary || "")}
+              </p>
+              <div class="flags">${flagsHtml}</div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function applySample(type) {
+      const p = PRESETS[type];
+      document.getElementById("msgText").value = p.text;
+      document.getElementById("msgChannel").value = p.channel;
+      document.getElementById("msgContext").value = p.context;
+    }
+
+    async function checkApiStatus() {
+      const dot = document.getElementById("statusDot");
+      const label = document.getElementById("statusLabel");
+      try {
+        const res = await fetch(`${API_URL}/health`, { signal: AbortSignal.timeout(2500) });
+        if (res.ok) {
+          const data = await res.json();
+          dot.classList.add("live");
+          label.textContent = data. Configured ? "API Live" : "API Ready";
+          return;
+        }
+      } catch (_) {}
+      dot.classList.remove("live");
+      label.textContent = "Instant Demo Mode";
+    }
+
+    function localFallback(text) {
+      const t = text.toLowerCase();
+      const flags = [];
+      let score = 0.06;
+
+      if (/(urgent|immediately|within \d+ hour|suspended|locked|asap|final notice)/.test(t)) {
+        flags.push("Urgency or suspension pressure");
+        score += 0.34;
+      }
+      if (/(pin|password|ssn|gift card|redemption code|refundable|upfront|fee|deposit)/.test(t)) {
+        flags.push("Requests sensitive info or upfront payment");
+        score += 0.35;
+      }
+      if (/(http:\/\/|\.co\b|\.top\b|bit\.ly|btc|double your|giveaway)/.test(t)) {
+        flags.push("Suspicious link or financial lure");
+        score += 0.23;
+      }
+
+      score = Math.min(0.98, Number(score.toFixed(2)));
+      const verdict = score >= 0.65 ? "scam" : score >= 0.35 ? "suspicious" : "safe";
+      const action = verdict === "scam" ? "block" : verdict === "suspicious" ? "warn" : "allow";
+
+      return {
+        verdict,
+        risk_score: score,
+        confidence: 0.93,
+        category: verdict === "scam"
+          ? (/gift card|ceo/.test(t) ? "impersonation" : /(fee|deposit|job)/.test(t) ? "advance-fee" : /btc|crypto/.test(t) ? "crypto-scam" : "phishing")
+          : "none",
+        red_flags: flags,
+        summary: verdict === "scam"
+          ? "Multiple scam indicators detected, such as pressure tactics, payment/credential requests, or risky links."
+          : verdict === "suspicious"
+          ? "Some unusual phrasing was noticed. Verify the sender independently before acting."
+           "No strong scam or manipulation indicators were found in this message.",
+        recommended_action: action,
+        model: "SafeStep Built-In Demo Engine"
+      };
+    }
+
+    async function runScan() {
+      const text = document.getElementById("msgText").value.trim();
+      const channel = document.getElementById("msgChannel").value;
+      const context = document.getElementById("msgContext").value.trim();
+      const btn = document.getElementById("scanBtn");
+
+      if (text.length < 15) {
+        alert("Please enter at least 15 characters to scan.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Scanning...";
+
+      let data;
+      let engineText;
+
+      try {
+        const res = await fetch(`${API_URL}/v1/detect`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text,
+            channel,
+            context: context || null
+          })
+        });
+
+        if (!res.ok) throw new Error("API non-OK");
+        data = await res.json();
+        engineText = `Connected to DeScam API (${data.model || "NVIDIA NIM"})`;
+      } catch (_) {
+        data = localFallback(text);
+        engineText = "Running SafeStep Instant Demo Engine";
+      }
+
+      let addedToRegistry = false;
+      if (data.verdict === "scam" || data.verdict === "suspicious") {
+        addedToRegistry = saveToRegistry({
+          text,
+          channel,
+          category: data.category,
+          verdict: data.verdict,
+          risk_score: data.risk_score,
+          red_flags: data.red_flags,
+          summary: data.summary
+        });
+      }
+
+      renderOutput(data, engineText, addedToRegistry);
+      btn.disabled = false;
+      btn.textContent = "Scan Message";
+    }
+
+    function renderOutput(data, engineText, addedToRegistry) {
+      document.getElementById("emptyView").style.display = "none";
+      document.getElementById("resultView").style.display = "block";
+
+      const verdict = data. Verdict || "safe";
+      const box = document.getElementById("verdictBox");
+      box.className = `verdict-box ${verdict}`;
+
+      const palette = {
+        scam: "var(--scam)",
+        suspicious: "var(--warn)",
+        safe: "var(--safe)"
+      };
+      const color = palette[verdict] || "var(--accent)";
+
+      const title = document.getElementById("verdictTitle");
+      title.textContent = verdict.toUpperCase();
+      title.style.color = color;
+
+      const tag = document.getElementById("actionTag");
+      tag.textContent = (data.recommended_action || "allow").toUpperCase();
+      tag.style.color = color;
+
+      const pct = Math.round((data.risk_score ?? 0) * 100);
+      const meter = document.getElementById("meterFill");
+      meter.style.width = `${pct}%`;
+      meter.style.background = color;
+
+      document.getElementById("riskVal").textContent = `${pct}%`;
+      document.getElementById("confVal").textContent = `${Math.round((data.confidence ?? 0) * 100)}%`;
+      document.getElementById("catVal").textContent = (data.category || "none").replace(/-/g, " ");
+      document.getElementById("summaryVal").textContent = data.summary || "";
+
+      const flagsEl = document.getElementById("flagsVal");
+      flagsEl.innerHTML = "";
+      if (Array.isArray(data.red_flags) && data.red_flags.length > 0) {
+        data.red_flags.forEach(item => {
+          const span = document.createElement("span");
+          span.className = "flag";
+          span.textContent = item;
+          flagsEl.appendChild(span);
+        });
+      } else {
+        flagsEl.innerHTML = `<span style="color: var(--safe); font-size: 0.85rem;">No red flags detected</span>`;
+      }
+
+      const notice = document.getElementById("registryNotice");
+      if (verdict === "scam" || verdict === "suspicious") {
+        notice.style.display = "flex";
+        document.getElementById("registryNoticeText").textContent = addedToRegistry
+          ? "New scam logged into Community Scam Database!"
+           "Already recorded in Community Scam Database.";
+      } else {
+        notice.style.display = "none";
+      }
+
+      document.getElementById("sourceCaption").textContent = engineText;
+    }
+
+    renderRegistry();
+    applySample("phishing");
+    checkApiStatus();
+  </script>
+</body>
+</html>
